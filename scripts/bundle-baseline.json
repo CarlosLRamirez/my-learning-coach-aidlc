@@ -1,0 +1,10 @@
+{
+  "description": "Gzip size of the main bundle (the entry script and stylesheet that web/dist/index.html loads) of the approved U1 build. Only updated in the commit of an approved delivery, as a step of its plan; never by the pipeline.",
+  "measuredFor": "u1-skeleton",
+  "measuredOn": "2026-11-27",
+  "files": {
+    "assets/index-Ch6_XDOr.js": 100017,
+    "assets/index-BI_OAbCg.css": 1300
+  },
+  "mainBytes": 101317
+}

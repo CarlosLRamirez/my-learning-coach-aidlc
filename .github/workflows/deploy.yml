@@ -1,0 +1,107 @@
+# Deploy on every push to main (cicd-pipeline.md, steps 1-9). main only receives reviewed
+# squashed deliveries; the checks run again here as a second barrier before touching AWS.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # 1. Checks (same as ci). If anything fails, AWS is never touched.
+  checks:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  deploy:
+    needs: checks
+    # Not configured yet (see docs/guia-primer-despliegue.md): run the checks only.
+    if: ${{ vars.AWS_ROLE_ARN != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+      TF_VAR_app_subdomain: ${{ vars.APP_SUBDOMAIN }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_lambda_package_path: ${{ github.workspace }}/dist/api.zip
+      TF_IN_AUTOMATION: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the build of this commit
+        uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: .
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.1
+          terraform_wrapper: false
+
+      # 2. Credentials: OIDC role, 1 hour at most, no stored keys (NFR1.7)
+      - name: Assume the deploy role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 3600
+
+      # 3. Keep the current release as the previous one (skipped on the first deploy)
+      - name: Save the current release
+        run: |
+          if current=$(aws ssm get-parameter --name /mlc/release/current --query Parameter.Value --output text 2>/dev/null); then
+            aws ssm put-parameter --name /mlc/release/previous --type String --overwrite --value "$current" > /dev/null
+            echo "Previous release: $current"
+          else
+            echo "First deploy: /mlc/release/current does not exist yet."
+          fi
+
+      # 4. Infrastructure: plan, show it, apply the saved plan. A failed apply stops here and
+      #    the running app is untouched.
+      - name: Terraform init
+        run: terraform -chdir=infra/app init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+      - name: Terraform plan
+        run: |
+          terraform -chdir=infra/app plan -input=false -out=tfplan
+          {
+            echo '### Terraform plan'
+            echo '```'
+            terraform -chdir=infra/app show -no-color tfplan
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Terraform apply
+        run: terraform -chdir=infra/app apply -input=false tfplan
+
+      - name: Read Terraform outputs and write config.json
+        run: |
+          out() { terraform -chdir=infra/app output -raw "$1"; }
+          {
+            echo "SITE_URL=$(out site_url)"
+            echo "WEB_BUCKET=$(out web_bucket)"
+            echo "DISTRIBUTION_ID=$(out distribution_id)"
+            echo "FUNCTION_NAME=$(out function_name)"
+            echo "FUNCTION_ALIAS=$(out function_alias)"
+          } >> "$GITHUB_ENV"
+          jq -n \
+            --arg region "$(out region)" \
+            --arg userPoolId "$(out user_pool_id)" \
+            --arg userPoolClientId "$(out user_pool_client_id)" \
+            '{region: $region, userPoolId: $userPoolId, userPoolClientId: $userPoolClientId}' \
+            > web/dist/config.json
+
+      # 5-9. Function, web, release record, smoke test and automatic rollback
+      - name: Deploy the app
+        run: bash scripts/deploy-app.sh "${{ github.sha }}"

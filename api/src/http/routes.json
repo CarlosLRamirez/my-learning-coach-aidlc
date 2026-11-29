@@ -1,0 +1,29 @@
+{
+  "routes": {
+    "DELETE /api/goals/{goalId}/milestones/{milestoneId}": true,
+    "DELETE /api/goals/{goalId}/sources/{sourceId}": true,
+    "DELETE /api/waitlist/{interestId}": true,
+    "GET /api/goals": true,
+    "GET /api/goals/active": true,
+    "GET /api/goals/{goalId}": true,
+    "GET /api/health": false,
+    "GET /api/me": true,
+    "GET /api/progress": true,
+    "GET /api/sessions/active": true,
+    "GET /api/sessions/last-closing-note": true,
+    "GET /api/waitlist": true,
+    "PATCH /api/goals/{goalId}": true,
+    "PATCH /api/goals/{goalId}/milestones/{milestoneId}": true,
+    "PATCH /api/sessions/{id}": true,
+    "POST /api/goals": true,
+    "POST /api/goals/{goalId}/activate": true,
+    "POST /api/goals/{goalId}/finish": true,
+    "POST /api/goals/{goalId}/milestones": true,
+    "POST /api/goals/{goalId}/sources": true,
+    "POST /api/sessions": true,
+    "POST /api/sessions/{id}/close": true,
+    "POST /api/sessions/{id}/discard": true,
+    "POST /api/waitlist": true,
+    "POST /api/waitlist/{interestId}/activate": true
+  }
+}

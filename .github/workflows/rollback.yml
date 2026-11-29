@@ -1,0 +1,68 @@
+# Manual rollback (cicd-pipeline.md): runs step 9 towards a chosen release sha.
+# Infrastructure is not rolled back here: revert the commit on main for that (infra/README.md).
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Commit sha of a previous release (its index.html is kept under releases/<sha>/)'
+        required: true
+        type: string
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate the sha
+        env:
+          TARGET_SHA: ${{ inputs.sha }}
+        run: |
+          if ! [[ "$TARGET_SHA" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::sha must be a hexadecimal commit id"
+            exit 1
+          fi
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.1
+          terraform_wrapper: false
+
+      - name: Assume the deploy role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 3600
+
+      - name: Read Terraform outputs
+        run: |
+          terraform -chdir=infra/app init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          out() { terraform -chdir=infra/app output -raw "$1"; }
+          {
+            echo "SITE_URL=$(out site_url)"
+            echo "WEB_BUCKET=$(out web_bucket)"
+            echo "DISTRIBUTION_ID=$(out distribution_id)"
+            echo "FUNCTION_NAME=$(out function_name)"
+            echo "FUNCTION_ALIAS=$(out function_alias)"
+          } >> "$GITHUB_ENV"
+
+      - name: Roll back
+        env:
+          TARGET_SHA: ${{ inputs.sha }}
+        run: bash scripts/rollback.sh "$TARGET_SHA"

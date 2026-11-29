@@ -1,0 +1,114 @@
+# Checks of every delivery branch (cicd-pipeline.md, steps 1-7). No AWS access: the OIDC role
+# trusts only main. deploy.yml calls this same workflow again before touching AWS.
+name: ci
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history for the secret scan
+
+      # 1. Prepare
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.1
+          terraform_wrapper: false
+
+      # 2. Format and lint (NFR7.1, NFR1.9)
+      - name: Prettier
+        run: npx prettier --check .
+      - name: ESLint
+        run: npx eslint .
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive infra
+      - name: Terraform validate
+        run: |
+          terraform -chdir=infra/app init -backend=false -input=false
+          terraform -chdir=infra/app validate
+          terraform -chdir=infra/bootstrap init -backend=false -input=false
+          terraform -chdir=infra/bootstrap validate
+
+      # 3. Types
+      - name: TypeScript
+        run: npm run typecheck
+
+      # 4. Tests with coverage (80 % of lines, never lowered)
+      - name: Set up Java 21 for DynamoDB Local
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Vitest with coverage
+        run: npx vitest run --coverage
+
+      # 5. Build and bundle size (NFR5.4)
+      - name: Build web and API
+        run: npm run build
+      - name: Package the API function
+        run: |
+          mkdir -p dist
+          (cd api/dist && zip -q -X ../../dist/api.zip index.mjs)
+      - name: Bundle size (200 KB gzip) and phase sound (20 KB)
+        run: node scripts/check-bundle-size.mjs web/dist
+      - name: The fake e2e AuthAdapter never reaches the production build
+        run: |
+          if grep -rl "E2E_FAKE_AUTH" web/dist; then
+            echo "::error::E2E_FAKE_AUTH found in web/dist"
+            exit 1
+          fi
+
+      # Infrastructure tests (mocked provider, no credentials)
+      - name: Terraform test
+        run: |
+          terraform -chdir=infra/app test
+          terraform -chdir=infra/bootstrap test
+
+      # 6. End to end with accessibility (NFR4.1 to NFR4.4): every spec of U1, U2, U3 and U4 (NFR7.3)
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npx playwright test
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+      # 7. Secrets (NFR1.7)
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+      - name: Upload build for deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            web/dist
+            dist/api.zip
+          retention-days: 7

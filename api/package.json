@@ -1,0 +1,21 @@
+{
+  "name": "@mlc/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "esbuild src/handler.ts --bundle --minify --platform=node --target=node22 --format=esm --external:@aws-sdk/* --outfile=dist/index.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.890.0",
+    "@aws-sdk/lib-dynamodb": "^3.890.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.152",
+    "esbuild": "^0.25.10"
+  }
+}

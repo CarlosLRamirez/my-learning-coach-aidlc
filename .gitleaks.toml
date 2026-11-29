@@ -1,0 +1,17 @@
+# Secret scan of the repository (NFR1.7). Uses gitleaks' default rules and only allows the
+# test-only placeholder values below, none of which is a real credential.
+title = "my-learning-coach gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test-only placeholders (fake e2e sign-in, DynamoDB Local dummy keys) and lock files"
+paths = [
+  '''^e2e/constants\.ts$''',
+  '''^package-lock\.json$''',
+  '''^infra/(app|bootstrap)/\.terraform\.lock\.hcl$''',
+]
+regexes = [
+  '''localtest''',
+]

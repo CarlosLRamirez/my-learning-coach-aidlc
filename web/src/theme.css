@@ -1,0 +1,475 @@
+/* Design tokens from inception/refined-mockups/design-system-mapping.md (dark theme). */
+:root {
+  --bg: #121218;
+  --surface: #1e1e2a;
+  --border: #3a3a4e;
+  --text: #e4e4ed;
+  --text-secondary: #a0a0b4;
+  --primary: #8575ff;
+  --on-primary: #121218;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #ff6b6b;
+  --focus-ring: #8575ff;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 var(--space-3);
+}
+
+h2 {
+  font-size: 20px;
+  margin: 0 0 var(--space-2);
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.screen {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+}
+
+.card-label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-1);
+}
+
+.secondary-text {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field label,
+fieldset legend {
+  font-weight: 600;
+}
+
+input[type='text'],
+input[type='password'],
+input[type='date'],
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+}
+
+textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: var(--space-4);
+  min-height: 44px;
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--primary);
+  font-weight: 600;
+}
+
+.button-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.button-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-primary[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.button-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* U3: danger variant (design-system-mapping.md), e.g. "Descartar sesión". */
+.button-danger {
+  background: transparent;
+  color: var(--error);
+  border: 1px solid var(--error);
+}
+
+.button-link {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  padding: var(--space-2) 0;
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.field-error,
+.error-text {
+  color: var(--error);
+  margin: 0;
+}
+
+.success-text {
+  color: var(--success);
+}
+
+/* U2: notices, select, checkboxes and plain lists (design-system-mapping.md tokens). */
+.warning-text {
+  color: var(--warning);
+  margin: 0;
+}
+
+.notice {
+  border-left: 4px solid var(--warning);
+  padding-left: var(--space-2);
+}
+
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.milestone-row {
+  align-items: center;
+}
+
+.disabled-reason {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: var(--space-1) 0 0;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: var(--space-2);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+}
+
+.skeleton {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  min-height: 88px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.milestone-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.milestone-row input {
+  flex: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog {
+  width: 480px;
+  max-width: calc(100% - 32px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+}
+
+/* U3: the Pomodoro clock, a centred block with 48 px fixed-width figures (interaction-spec.md). */
+.pomodoro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.pomodoro-phase {
+  margin: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.pomodoro-time {
+  margin: 0;
+  font-size: 48px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Guardado" carries a check, so the state is not read from the colour only. */
+.save-ok::before {
+  content: '✓ ';
+}
+
+.save-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+/* U4: the plant (interaction-spec.md, design-system-mapping.md): the drawing uses the theme
+   tokens and is decorative; the state is always in the caption. */
+.plant-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.plant-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plant-soil {
+  fill: var(--border);
+}
+
+.plant-seed,
+.plant-wilted-stem {
+  fill: var(--warning);
+}
+
+.plant-stem,
+.plant-leaf {
+  fill: var(--success);
+}
+
+.plant-wilted {
+  fill: var(--warning);
+  opacity: 0.8;
+}
+
+.plant-flower {
+  fill: var(--primary);
+}
+
+.plant-flower-center {
+  fill: var(--warning);
+}
+
+/* U4: the study grid, 28 px cells 4 px apart; a studied day carries a check, not only colour. */
+.study-grid {
+  border-collapse: separate;
+  border-spacing: var(--space-1);
+  align-self: center;
+}
+
+.study-grid th {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.study-day {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.study-day-studied {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.study-day-today {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.study-day-label {
+  display: block;
+  font-size: 10px;
+}
+
+.finished-goal-summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: var(--space-2) 0;
+}
+
+.finished-goal ul {
+  margin-left: var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

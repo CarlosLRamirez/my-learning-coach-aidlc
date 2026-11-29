@@ -1,0 +1,19 @@
+# Framework workspace and the person's own files: not formatted by this project.
+aidlc/
+docs/aidlc/
+.claude/
+.mcp.json
+*.html
+!web/index.html
+!e2e/index.html
+discovery/
+LICENSE
+
+# Generated output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+.terraform/
